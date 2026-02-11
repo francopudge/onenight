@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONE NIGHT, ONE LIFE</title>
+    <link rel="icon" type="image/png" href="logo2.png">
+    <style>
+        :root {
+            --bg-color: #0a0a0a;
+            --text-color: #e0e0e0;
+            --accent-color: #ff4d4d;
+            --safe-color: #4CAF50;
+        }
+
+        /* Reset & Base */
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- Main Layout Centering --- */
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* --- Tombol Floating Music --- */
+        .music-ctrl {
+            position: fixed;
+            top: 20px;
+            right: 15px;
+            z-index: 2000;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid var(--accent-color);
+            color: var(--accent-color);
+            cursor: pointer;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            transition: 0.3s;
+        }
+
+        /* Menu Utama */
+        #main-menu {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .main-logo {
+            max-width: 200px;
+            width: 100%;
+            height: auto;
+            filter: drop-shadow(0 0 10px rgba(255, 77, 77, 0.5));
+            margin-bottom: 10px;
+        }
+
+        .game-info-badge {
+            background: #1a1a1a;
+            border: 1px solid #444;
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            display: flex;
+            gap: 10px;
+            color: #bbb;
+        }
+
+        .menu-btn {
+            background: #1a1a1a;
+            color: var(--text-color);
+            border: 2px solid var(--accent-color);
+            padding: 12px 20px;
+            font-size: 1em;
+            cursor: pointer;
+            font-family: inherit;
+            width: 100%;
+            max-width: 280px;
+            transition: 0.3s;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        /* Kontainer Game & Rulebook */
+        .content-section {
+            display: none;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .active { display: block; }
+
+        /* Game Board Responsive */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(35px, 1fr));
+            gap: 5px;
+            margin: 20px 0;
+            background: #151515;
+            padding: 10px;
+            border-radius: 5px;
+            border: 2px solid #333;
+        }
+        .slot {
+            aspect-ratio: 1/1;
+            border: 1px solid #444;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8em;
+            background: #050505;
+            overflow: hidden; /* Agar gambar tidak keluar kotak */
+        }
+        
+        /* CSS Baru untuk Gambar Penanda di Board */
+        .ghost-marker {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 2px;
+        }
+
+        .log { height: 100px; overflow-y: auto; background: #000; padding: 10px; font-size: 0.75em; text-align: left; border: 1px solid #333; }
+
+        /* Media Queries untuk HP */
+        @media (max-width: 480px) {
+            .main-logo { max-width: 160px; }
+            .menu-btn { font-size: 0.9em; padding: 10px; }
+            .game-info-badge { flex-direction: row; font-size: 0.65em; }
+        }
+
+        /* --- CSS Loading Screen --- */
+        #loading-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #000; display: flex; justify-content: center;
+            align-items: center; z-index: 9999; transition: 0.8s;
+        }
+        .loading-logo { width: 100px; animation: pulse 2s infinite; }
+        .fade-out { opacity: 0; visibility: hidden; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+    </style>
+</head>
+<body>
+
+<div id="loading-screen">
+    <div style="text-align: center;">
+        <img src="logo2.png" alt="Loading..." class="loading-logo">
+        <div style="color:var(--accent-color); margin-top:10px; letter-spacing:3px;">LOADING...</div>
+    </div>
+</div>
+
+<button class="music-ctrl" onclick="toggleMusic()" id="music-btn">🎵</button>
+<audio id="bg-music" loop><source src="Shiki OP 1 [Blu-Ray].mp3" type="audio/mpeg"></audio>
+
+<main>
+    <div id="main-menu" class="content-section active">
+        <img src="logo2.png" alt="LOGO" class="main-logo">
+        <div class="game-info-badge">
+            <span>👤 1 Player</span>
+            <span>🔞 13+</span>
+            <span>⏱️ 5m-10m</span>
+        </div>
+        <button class="menu-btn" onclick="showSection('game-container')">START GAME</button>
+        <button class="menu-btn" onclick="showSection('rulebook-container')">RULEBOOK</button>
+    </div>
+
+    <div id="game-container" class="content-section">
+        <button class="back-btn" onclick="showSection('main-menu')" style="background:none; border:none; color:#888; cursor:pointer; margin-bottom:10px;">← KEMBALI</button>
+        <div class="status-box" style="background:#1a1a1a; padding:10px; border-radius:5px; border-left:4px solid var(--accent-color); margin-bottom:10px;">
+            <div id="round-display" style="font-size:0.8em">RONDE: 1 / 12</div>
+            <div id="time-display" style="font-weight:bold">06 PM</div>
+            <div id="door-text" style="font-size:0.9em; margin-top:5px;">--- SIAP? ---</div>
+        </div>
+        
+        <div class="board" id="board"></div>
+
+        <div id="result-display">
+            <img id="victory-img" src="manusiamenang.png" style="display:none; width:150px; margin:10px auto;">
+            <img id="defeat-img" src="hantumenang.png" style="display:none; width:150px; margin:10px auto;">
+        </div>
+
+        <button id="roll-btn" class="menu-btn" onclick="playRound()">KOCOK DADU</button>
+        <button id="reset-btn" onclick="resetGame()" style="display:none; background:#333; color:white; border:none; padding:10px; margin-top:10px; width:100%;">MAIN LAGI</button>
+        
+        <div class="log" id="game-log" style="margin-top:15px;">Hantu mulai mendekat...</div>
+    </div>
+
+    <div id="rulebook-container" class="content-section">
+        <button class="back-btn" onclick="showSection('main-menu')" style="background:none; border:none; color:#888; cursor:pointer; margin-bottom:10px;">← KEMBALI</button>
+        <h3>GUIDE</h3>
+        <img src="rulebook.png" alt="Rulebook" style="width:100%; max-width:300px; border-radius:10px;">
+    </div>
+</main>
+
+<script>
+    const music = document.getElementById('bg-music');
+    const musicBtn = document.getElementById('music-btn');
+    music.volume = 0.5;
+
+    function toggleMusic() {
+        if (music.paused) { music.play(); musicBtn.innerText = "🔇"; } 
+        else { music.pause(); musicBtn.innerText = "🎵"; }
+    }
+
+    function showSection(sectionId) {
+        document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+        document.getElementById(sectionId).classList.add('active');
+        if(sectionId === 'game-container') initBoard();
+    }
+
+    let round = 1;
+    let ghostPos = 0;
+    let gameOver = false;
+    const times = ["06 PM", "07 PM", "08 PM", "09 PM", "10 PM", "11 PM", "12 AM", "01 AM", "02 AM", "03 AM", "04 AM", "05 AM", "06 AM"];
+
+    // FUNGSI INIT BOARD DENGAN GAMBAR PENANDA
+    function initBoard() {
+        const board = document.getElementById('board');
+        board.innerHTML = '';
+        for (let i = 0; i <= 10; i++) {
+            const slot = document.createElement('div');
+            slot.className = 'slot';
+            if (i === ghostPos) {
+                // MENGGANTI EMOJI DENGAN TAG IMG
+                slot.innerHTML = `<img src="penandautama.png" alt="GHOST" class="ghost-marker">`;
+            } else { 
+                slot.innerText = i; 
+            }
+            board.appendChild(slot);
+        }
+    }
+
+    function updateLog(msg) {
+        const log = document.getElementById('game-log');
+        log.innerHTML = `> ${msg}<br>` + log.innerHTML;
+    }
+
+    function playRound() {
+        if (gameOver) return;
+        const playerDice = Math.floor(Math.random() * 6) + 1;
+        const isDoorOpen = playerDice <= 3;
+        const doorText = document.getElementById('door-text');
+
+        if (isDoorOpen) {
+            doorText.innerText = `Dadu ${playerDice}: PINTU TERBUKA!`;
+            doorText.style.color = "var(--accent-color)";
+            const ghostDice = Math.floor(Math.random() * 6) + 1;
+            let move = ghostDice >= 4 ? ghostDice - 3 : 0;
+            ghostPos += move;
+            if (ghostPos > 10) ghostPos = 10;
+            updateLog(`Ronde ${round}: Hantu maju ${move} langkah.`);
+        } else {
+            doorText.innerText = `Dadu ${playerDice}: AMAN (TERKUNCI)`;
+            doorText.style.color = "var(--safe-color)";
+            updateLog(`Ronde ${round}: Pintu aman.`);
+        }
+
+        initBoard();
+        if (ghostPos >= 10 && isDoorOpen) { endGame(false); return; }
+        if (round >= 12) { endGame(true); return; }
+        round++;
+        document.getElementById('round-display').innerText = `RONDE: ${round} / 12`;
+        document.getElementById('time-display').innerText = times[round-1];
+    }
+
+    function endGame(isWin) {
+        gameOver = true;
+        document.getElementById('roll-btn').style.display = 'none';
+        document.getElementById('reset-btn').style.display = 'block';
+        if (isWin) {
+            document.getElementById('door-text').innerText = "06 AM: SURVIVED!";
+            document.getElementById('victory-img').style.display = 'block';
+        } else {
+            document.getElementById('door-text').innerText = "HANTU MASUK!";
+            document.getElementById('defeat-img').style.display = 'block';
+        }
+    }
+
+    function resetGame() {
+        round = 1; ghostPos = 0; gameOver = false;
+        document.getElementById('roll-btn').style.display = 'block';
+        document.getElementById('reset-btn').style.display = 'none';
+        document.getElementById('victory-img').style.display = 'none';
+        document.getElementById('defeat-img').style.display = 'none';
+        document.getElementById('round-display').innerText = `RONDE: 1 / 12`;
+        document.getElementById('time-display').innerText = "06 PM";
+        initBoard();
+    }
+
+    window.addEventListener('load', () => {
+        setTimeout(() => document.getElementById('loading-screen').classList.add('fade-out'), 1500);
+    });
+</script>
+
+</body>
+</html>
