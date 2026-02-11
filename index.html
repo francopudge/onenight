@@ -185,6 +185,7 @@
         </div>
         <button class="menu-btn" onclick="showSection('game-container')">START GAME</button>
         <button class="menu-btn" onclick="showSection('rulebook-container')">RULEBOOK</button>
+       <button class="menu-btn" id="btnGame">KGAME</button>
     </div>
 
     <div id="game-container" class="content-section">
@@ -313,6 +314,14 @@
     window.addEventListener('load', () => {
         setTimeout(() => document.getElementById('loading-screen').classList.add('fade-out'), 1500);
     });
+
+    // Mengambil tombol berdasarkan ID
+const tombol = document.getElementById('btnGame');
+
+// Memberikan perintah klik
+tombol.onclick = function() {
+    window.location.href = 'https://francopudge.github.io/game/';
+};
 </script>
 
 </body>
